@@ -67,14 +67,15 @@ describe('Firmware Detector', () => {
       expect(jb.quality).toBe('OK');
     });
 
-    it('FW 12.60 → kqueueex, JAILBREAKABLE (P2JB + game-based Lua entry; YouTube Y2JB patched)', () => {
+    it('FW 12.60 → kqueueex, JAILBREAKABLE (P2JB; RELAPSE adds a WebKit entry)', () => {
       const jb = getJailbreakInfoForFirmware('12.60');
       expect(jb.kernelExploit).toBe('kqueueex UaF');
       expect(jb.hasFullJB).toBe(true);
       expect(jb.quality).toBe('OK');
-      // Free YouTube-app Y2JB is patched from 12.60 — entry here is game-based Lua only.
+      // PSDevWiki (19 Nov 2026): game-based Lua plus WebKit / Y2JB via RELAPSE.
       expect(jb.exploits).toContain('mast1c0re');
-      expect(jb.exploits).not.toContain('Y2JB');
+      expect(jb.exploits).toContain('WebKit');
+      expect(jb.exploits).not.toContain('Netflix Hack');
     });
 
     it('FW 12.70 → kqueueex, JAILBREAKABLE (ceiling)', () => {
@@ -96,6 +97,15 @@ describe('Firmware Detector', () => {
       expect(jb.kernelExploit).toBe('RELAPSE');
       expect(jb.hasFullJB).toBe(true);
       expect(jb.quality).toBe('OK');
+      expect(jb.exploits).toContain('kstuff');
+      expect(jb.exploits).toContain('WebKit');
+      expect(jb.exploits).not.toContain('Netflix Hack');
+    });
+
+    it('FW 14.10 → PROLAPSE in progress, no full JB', () => {
+      const jb = getJailbreakInfoForFirmware('14.10');
+      expect(jb.kernelExploit).toBe('None');
+      expect(jb.hasFullJB).toBe(false);
     });
 
     it('FW 14.00 → outside the listed exploit range', () => {

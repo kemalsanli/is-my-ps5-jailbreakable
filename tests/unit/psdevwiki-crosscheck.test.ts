@@ -5,10 +5,12 @@
  * is tested here to ensure accuracy.
  *
  * Source: https://www.psdevwiki.com/ps5/Serial_Number_guide
- * Last wiki update: 26 May 2026
+ * Last wiki update: 19 November 2026
  *
- * MAX_EXPLOITABLE_FIRMWARE = 13.60 (PSDevWiki lists RELAPSE through 13.60)
- *   - PSDevWiki lists RELAPSE, kstuff, and usermode exploit support through FW 13.60.
+ * MAX_EXPLOITABLE_FIRMWARE = 13.60
+ *   - kernel: RELAPSE (WebKit entry + kernel UaF), FW ≤ 13.60; kqueueex/P2JB ≤ 12.70
+ *   - kstuff, etaHEN, WebKit / Y2JB / BD-JB / Lua entries listed through 13.60
+ *   - 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug
  */
 
 import { describe, it, expect } from 'vitest';
@@ -409,7 +411,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
     const entries: [string, string[], string][] = [
       ['261', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['262', ['12.60', '12.70'], 'JAILBREAKABLE'],
-      ['263', ['12.70', '13.00'], 'JAILBREAKABLE'],
+      ['263', ['12.60', '12.70', '13.00'], 'JAILBREAKABLE'],
       ['264', ['13.00', '13.20'], 'JAILBREAKABLE'],
       ['265', ['13.20'], 'JAILBREAKABLE'],
       ['266', ['13.20', '13.40'], 'JAILBREAKABLE'],

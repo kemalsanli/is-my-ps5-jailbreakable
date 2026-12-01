@@ -21,14 +21,20 @@ import type {
 /**
  * Maximum exploitable firmware version (current known jailbreak ceiling).
  *
- * FW ≤ 12.70 has a public end-to-end kernel jailbreak via kqueueex/P2JB.
- * PSDevWiki currently lists RELAPSE, kstuff, and usermode exploit support
- * through 13.60. Firmware 12.70 and below also has the kqueueex/P2JB chain;
- * that kernel exploit is patched in 13.00.
+ * FW ≤ 13.60 has a public end-to-end kernel jailbreak:
+ *   - RELAPSE (Sept 2026): WebKit entry + kernel UaF, FW 8.00–13.60 on PSDevWiki
+ *     (the release lists 7.00–13.60). The only kernel exploit for 13.00–13.60.
+ *   - kqueueex UaF — "P2JB" (Gezine): FW ≤ 12.70, patched in 13.00. Supersedes the
+ *     older sys_netcontrol double-fdrop (≤ 12.00).
+ *   - kstuff reaches 13.60 (PSDevWiki changelog 25 Jul 2026), so PS4 fpkg / PS5
+ *     game dumps work up to the ceiling.
  *
- * FW 14.00+ is beyond the currently listed RELAPSE range and has no full JB.
+ * FW 14.00–14.10: PROLAPSE is in progress, no public kernel exploit yet.
+ * FW 14.20/14.22: no public kernel bug. Usermode entries alone (Lua, mast1c0re)
+ * are not a jailbreak, so 14.00+ counts as not exploitable.
  *
- * Source: https://www.psdevwiki.com/ps5/Serial_Number_guide
+ * Sources: https://www.psdevwiki.com/ps5/Serial_Number_guide (edited 19 Nov 2026),
+ *          https://github.com/ntfargo/Relapse-Exploit
  */
 export const MAX_EXPLOITABLE_FIRMWARE = '13.60';
 
@@ -150,28 +156,31 @@ export function getJailbreakInfoForFirmware(fw: string): JailbreakExploitInfo {
     };
   }
   // FW 12.60–12.70
-  // kqueueex (P2JB) kernel works ≤ 12.70, reachable on a stock console via a game-based
-  // Lua entry: mast1c0re / Luac0re / Artemis-engine Lua / Ren'Py savedata. The free
-  // YouTube-app Y2JB entry is patched from 12.60, so a compatible game is required here.
-  // kstuff reaches 12.70, so PS4 fpkg / PS5 game-dumps work → full jailbreak.
+  // kqueueex (P2JB) kernel works ≤ 12.70. Before RELAPSE the only entry here was a
+  // game-based Lua one (mast1c0re / Luac0re / Artemis-engine Lua / Ren'Py savedata);
+  // RELAPSE adds a WebKit entry, and PSDevWiki lists WebKit, Y2JB and BD-JB as working.
+  // kstuff covers this range, so PS4 fpkg / PS5 game dumps work → full jailbreak.
   if (fwNum <= 12.70) {
     return {
       kernelExploit: 'kqueueex UaF',
       hasFullJB: true,
-      exploits: ['kqueueex UaF Kernel', 'Luac0re', 'mast1c0re', 'Artemis Lua', "Ren'Py"],
+      exploits: ['kqueueex UaF Kernel', 'RELAPSE Kernel', 'WebKit', 'Y2JB', 'BD-JB', 'Luac0re', 'mast1c0re', 'Artemis Lua', "Ren'Py"],
       quality: 'OK',
     };
   }
-  // FW 13.00–13.60 — RELAPSE is listed by PSDevWiki, with kstuff and usermode entries.
+  // FW 13.00–13.60
+  // kqueueex is patched in 13.00; RELAPSE (WebKit entry + kernel UaF) is the kernel
+  // exploit here. PSDevWiki lists kstuff, etaHEN and debug settings as working, and the
+  // usermode entries WebKit, Y2JB, BD-JB, Lua, mast1c0re and Yarpe (not Netflix-N-Hack).
   if (fwNum <= 13.60) {
     return {
       kernelExploit: 'RELAPSE',
       hasFullJB: true,
-      exploits: ['RELAPSE Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re'],
+      exploits: ['RELAPSE Kernel', 'kstuff', 'etaHEN', 'Debug Settings', 'WebKit', 'Y2JB', 'BD-JB', 'Lua', 'mast1c0re', 'Yarpe'],
       quality: 'OK',
     };
   }
-  // FW 14.00+ — beyond the currently listed RELAPSE range.
+  // FW 14.00+ — 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug.
   return {
     kernelExploit: 'None',
     hasFullJB: false,
@@ -351,7 +360,7 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   // Newer batches continue beyond 13.60; 14.00+ is outside the listed exploit range.
   '261': { fw: ['12.40', '12.60'], series: 'CFI-71xx' },
   '262': { fw: ['12.60', '12.70'], series: 'CFI-71xx' },
-  '263': { fw: ['12.70', '13.00'], series: 'CFI-71xx' },
+  '263': { fw: ['12.60', '12.70', '13.00'], series: 'CFI-71xx' },
   '264': { fw: ['13.00', '13.20'], series: 'CFI-71xx' },
   '265': { fw: ['13.20'], series: 'CFI-71xx' },
   '266': { fw: ['13.20', '13.40'], series: 'CFI-71xx' },
