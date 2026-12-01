@@ -21,21 +21,22 @@ import type {
 /**
  * Maximum exploitable firmware version (current known jailbreak ceiling).
  *
- * FW ≤ 12.70 has a public end-to-end kernel jailbreak:
- *   - kernel: sys_kqueueex ucred reference-leak UaF — "P2JB" (Gezine). Works ≤ 12.70,
- *             patched in FW 13.00. Supersedes the older sys_netcontrol double-fdrop (≤ 12.00).
- *   - entry:  ≤ 12.40 — free Y2JB (PS5 YouTube app; the YouTube-app entry is patched
- *             from 12.60), Netflix-N-Hack, BD-JB-EX, plus game-based Lua.
- *             12.50–12.70 — game-based Lua entries only: mast1c0re / Luac0re /
- *             Artemis-engine Lua / Ren'Py savedata (needs a compatible game).
- *   - kstuff: PS4 fpkg / PS5 game-dump support reaches 12.70 (PSDevWiki changelog 2026-05-16),
- *             so 12.50–12.70 is a full jailbreak once a game-based entry is used.
+ * FW ≤ 13.60 has a public end-to-end kernel jailbreak:
+ *   - RELAPSE (Sept 2026): WebKit entry + kernel UaF, FW 8.00–13.60 on PSDevWiki
+ *     (the release lists 7.00–13.60). The only kernel exploit for 13.00–13.60.
+ *   - kqueueex UaF — "P2JB" (Gezine): FW ≤ 12.70, patched in 13.00. Supersedes the
+ *     older sys_netcontrol double-fdrop (≤ 12.00).
+ *   - kstuff reaches 13.60 (PSDevWiki changelog 25 Jul 2026), so PS4 fpkg / PS5
+ *     game dumps work up to the ceiling.
  *
- * FW 13.00+ patches the kqueueex kernel exploit itself → not jailbreakable.
+ * FW 14.00–14.10: PROLAPSE is in progress, no public kernel exploit yet.
+ * FW 14.20/14.22: no public kernel bug. Usermode entries alone (Lua, mast1c0re)
+ * are not a jailbreak, so 14.00+ counts as not exploitable.
  *
- * Sources: psdevwiki.com/ps5/Vulnerabilities and /ps5/Serial_Number_guide (live, June 2026).
+ * Sources: https://www.psdevwiki.com/ps5/Serial_Number_guide (edited 19 Nov 2026),
+ *          https://github.com/ntfargo/Relapse-Exploit
  */
-export const MAX_EXPLOITABLE_FIRMWARE = '12.70';
+export const MAX_EXPLOITABLE_FIRMWARE = '13.60';
 
 // ─── Month Names ─────────────────────────────────────────────────────
 const MONTH_NAMES = [
@@ -155,19 +156,31 @@ export function getJailbreakInfoForFirmware(fw: string): JailbreakExploitInfo {
     };
   }
   // FW 12.60–12.70
-  // kqueueex (P2JB) kernel works ≤ 12.70, reachable on a stock console via a game-based
-  // Lua entry: mast1c0re / Luac0re / Artemis-engine Lua / Ren'Py savedata. The free
-  // YouTube-app Y2JB entry is patched from 12.60, so a compatible game is required here.
-  // kstuff reaches 12.70, so PS4 fpkg / PS5 game-dumps work → full jailbreak.
+  // kqueueex (P2JB) kernel works ≤ 12.70. Before RELAPSE the only entry here was a
+  // game-based Lua one (mast1c0re / Luac0re / Artemis-engine Lua / Ren'Py savedata);
+  // RELAPSE adds a WebKit entry, and PSDevWiki lists WebKit, Y2JB and BD-JB as working.
+  // kstuff covers this range, so PS4 fpkg / PS5 game dumps work → full jailbreak.
   if (fwNum <= 12.70) {
     return {
       kernelExploit: 'kqueueex UaF',
       hasFullJB: true,
-      exploits: ['kqueueex UaF Kernel', 'Luac0re', 'mast1c0re', 'Artemis Lua', "Ren'Py"],
+      exploits: ['kqueueex UaF Kernel', 'RELAPSE Kernel', 'WebKit', 'Y2JB', 'BD-JB', 'Luac0re', 'mast1c0re', 'Artemis Lua', "Ren'Py"],
       quality: 'OK',
     };
   }
-  // FW 13.00+ — kqueueex patched in 13.00; no public kernel jailbreak.
+  // FW 13.00–13.60
+  // kqueueex is patched in 13.00; RELAPSE (WebKit entry + kernel UaF) is the kernel
+  // exploit here. PSDevWiki lists kstuff, etaHEN and debug settings as working, and the
+  // usermode entries WebKit, Y2JB, BD-JB, Lua, mast1c0re and Yarpe (not Netflix-N-Hack).
+  if (fwNum <= 13.60) {
+    return {
+      kernelExploit: 'RELAPSE',
+      hasFullJB: true,
+      exploits: ['RELAPSE Kernel', 'kstuff', 'etaHEN', 'Debug Settings', 'WebKit', 'Y2JB', 'BD-JB', 'Lua', 'mast1c0re', 'Yarpe'],
+      quality: 'OK',
+    };
+  }
+  // FW 14.00+ — 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug.
   return {
     kernelExploit: 'None',
     hasFullJB: false,
@@ -300,12 +313,17 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '55C': { fw: ['12.02', '12.20'], series: 'CFI-21xx' },
 
   // --- Slim 2nd gen — CFI-21xx (2026 production) ---
-  // 564/565 ship above the 12.70 ceiling (13.00+) → NOT exploitable.
+  // Newer batches continue beyond 13.60; 14.00+ is outside the listed exploit range.
   '561': { fw: ['12.40', '12.60'], series: 'CFI-21xx' },
   '562': { fw: ['12.60', '12.70'], series: 'CFI-21xx' },
   '563': { fw: ['12.70', '13.00'], series: 'CFI-21xx' },
   '564': { fw: ['13.00', '13.20'], series: 'CFI-21xx' },
   '565': { fw: ['13.20'], series: 'CFI-21xx' },
+  '566': { fw: ['13.20'], series: 'CFI-21xx' },
+  '567': { fw: ['13.42', '13.60'], series: 'CFI-21xx' },
+  '568': { fw: ['13.60'], series: 'CFI-21xx' },
+  '569': { fw: ['13.60', '14.00'], series: 'CFI-21xx' },
+  '56A': { fw: ['14.10', '14.20'], series: 'CFI-21xx' },
 
   // --- Pro — CFI-70xx (2024 production, 1st gen Pro) ---
   '145': { fw: ['9.05'], series: 'CFI-70xx' },
@@ -339,12 +357,18 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '25C': { fw: ['12.02', '12.20'], series: 'CFI-71xx' },
 
   // --- Pro 2nd gen — CFI-71xx (2026 production) ---
-  // 264/265 ship above the 12.70 ceiling (13.00+) → NOT exploitable.
+  // Newer batches continue beyond 13.60; 14.00+ is outside the listed exploit range.
   '261': { fw: ['12.40', '12.60'], series: 'CFI-71xx' },
   '262': { fw: ['12.60', '12.70'], series: 'CFI-71xx' },
-  '263': { fw: ['12.70', '13.00'], series: 'CFI-71xx' },
+  '263': { fw: ['12.60', '12.70', '13.00'], series: 'CFI-71xx' },
   '264': { fw: ['13.00', '13.20'], series: 'CFI-71xx' },
   '265': { fw: ['13.20'], series: 'CFI-71xx' },
+  '266': { fw: ['13.20', '13.40'], series: 'CFI-71xx' },
+  '267': { fw: ['13.42', '13.60'], series: 'CFI-71xx' },
+  '268': { fw: ['13.60'], series: 'CFI-71xx' },
+  '269': { fw: ['13.60', '14.00'], series: 'CFI-71xx' },
+  '26A': { fw: ['14.10', '14.20'], series: 'CFI-71xx' },
+  '26B': { fw: ['14.20', '14.22'], series: 'CFI-71xx' },
 };
 
 /**
@@ -444,10 +468,10 @@ function getJailbreakInfoForRange(fwList: string[]): JailbreakExploitInfo {
 /**
  * Determine the jailbreak status from firmware range.
  *
- * Decision logic (with MAX_EXPLOITABLE_FIRMWARE = 12.70):
- * 1. ALL values ≤ 12.70 → ✅ JAILBREAKABLE
- * 2. Range crosses 12.70 (e.g. 12.70/13.00) → ⚠️ UNCERTAIN
- * 3. Lowest value > 12.70 → ❌ NOT_JAILBREAKABLE
+ * Decision logic (with MAX_EXPLOITABLE_FIRMWARE = 13.60):
+ * 1. ALL values ≤ 13.60 → ✅ JAILBREAKABLE
+ * 2. Range crosses 13.60 (e.g. 13.60/14.00) → ⚠️ UNCERTAIN
+ * 3. Lowest value > 13.60 → ❌ NOT_JAILBREAKABLE
  */
 function determineStatus(fwList: string[]): {
   status: FirmwareDetectionResult['status'];
@@ -648,25 +672,25 @@ function fallbackEstimate(parsed: SerialParseResult): FirmwareDetectionResult {
     firmware = '7.00 - 12.20';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Slim (CFI-20xx). Known factory FW 7.00-12.20 — all within the exploit range (≤ 12.70). If the console was updated to FW 13.00+, it is NOT exploitable. Verify the firmware on the console.`;
+    description = `Slim (CFI-20xx). Known factory FW 7.00-12.20 — all within the exploit range (≤ 13.60). If the console was updated to FW 14.00+, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('7.00');
   } else if (series.includes('21xx')) {
-    firmware = '11.20 - 13.20';
+    firmware = '11.20 - 14.20';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Slim 2nd gen (CFI-21xx). Factory FW spans 11.20-13.20. Units ≤ 12.70 are exploitable; the newest 2026 production on FW 13.00+ is NOT. Verify the firmware on the console.`;
+    description = `Slim 2nd gen (CFI-21xx). Factory FW spans 11.20-14.20. Units through FW 13.60 are exploitable; newer versions are not covered by the listed exploit range. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('11.20');
   } else if (series.includes('70xx')) {
     firmware = '9.05 - 12.20';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Pro (CFI-70xx). Known factory FW 9.05-12.20 — all within the exploit range (≤ 12.70). If the console was updated to FW 13.00+, it is NOT exploitable. Verify the firmware on the console.`;
+    description = `Pro (CFI-70xx). Known factory FW 9.05-12.20 — all within the exploit range (≤ 13.60). If the console was updated to FW 14.00+, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('9.05');
   } else if (series.includes('71xx')) {
-    firmware = '11.20 - 13.20';
+    firmware = '11.20 - 14.22';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Pro 2nd gen (CFI-71xx). Factory FW spans 11.20-13.20. Units ≤ 12.70 are exploitable; the newest 2026 production on FW 13.00+ is NOT. Verify the firmware on the console.`;
+    description = `Pro 2nd gen (CFI-71xx). Factory FW spans 11.20-14.22. Units through FW 13.60 are exploitable; newer versions are not covered by the listed exploit range. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('11.20');
   } else {
     description = `Unknown model series. Manufactured ${year}. Check firmware directly on console.`;

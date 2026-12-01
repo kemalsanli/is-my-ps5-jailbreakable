@@ -5,13 +5,12 @@
  * is tested here to ensure accuracy.
  *
  * Source: https://www.psdevwiki.com/ps5/Serial_Number_guide
- * Last wiki update: 26 May 2026
+ * Last wiki update: 19 November 2026
  *
- * MAX_EXPLOITABLE_FIRMWARE = 12.70
- *   - kernel: sys_kqueueex ucred reference-leak UaF — "P2JB" (Gezine), works ≤ 12.70,
- *             patched in FW 13.00
- *   - entry:  ≤ 12.40 — free Y2JB (YouTube app, patched from 12.60), Netflix-N-Hack, BD-JB-EX
- *             12.50–12.70 — game-based Lua only (mast1c0re / Luac0re / Artemis / Ren'Py)
+ * MAX_EXPLOITABLE_FIRMWARE = 13.60
+ *   - kernel: RELAPSE (WebKit entry + kernel UaF), FW ≤ 13.60; kqueueex/P2JB ≤ 12.70
+ *   - kstuff, etaHEN, WebKit / Y2JB / BD-JB / Lua entries listed through 13.60
+ *   - 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug
  */
 
 import { describe, it, expect } from 'vitest';
@@ -28,9 +27,9 @@ function testSerial(factory: string, code: string) {
 }
 
 describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
-  // Verify MAX_EXPLOITABLE_FIRMWARE is 12.70 (kqueueex/P2JB kernel ≤ 12.70, patched 13.00)
-  it('should have MAX_EXPLOITABLE_FIRMWARE = 12.70', () => {
-    expect(MAX_EXPLOITABLE_FIRMWARE).toBe('12.70');
+  // Verify the current PSDevWiki exploit ceiling.
+  it('should have MAX_EXPLOITABLE_FIRMWARE = 13.60', () => {
+    expect(MAX_EXPLOITABLE_FIRMWARE).toBe('13.60');
   });
 
   describe('Step-by-step decode example from doc', () => {
@@ -152,10 +151,10 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
 
   // ============================================================
   // FULL FIRMWARE LOOKUP TABLE VERIFICATION
-  // With MAX_EXPLOITABLE_FIRMWARE = 12.70, all entries with
-  // FW ≤ 12.70 are JAILBREAKABLE.
-  // Only entries where lowest FW > 12.70 are NOT_JAILBREAKABLE.
-  // Entries crossing 12.70 boundary are UNCERTAIN.
+  // With MAX_EXPLOITABLE_FIRMWARE = 13.60, all entries with
+  // FW ≤ 13.60 are JAILBREAKABLE.
+  // Only entries where lowest FW > 13.60 are NOT_JAILBREAKABLE.
+  // Entries crossing 13.60 boundary are UNCERTAIN.
   // ============================================================
 
   describe('FAT — CFI-11xx (2021 production) — 9 entries', () => {
@@ -380,14 +379,19 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
     }
   });
 
-  describe('Slim 2nd gen — CFI-21xx (2026 production) — 5 entries', () => {
-    // 2026 production crosses the 12.70 ceiling: 564/565 ship on 13.00+ → NOT_JAILBREAKABLE.
+  describe('Slim 2nd gen — CFI-21xx (2026 production)', () => {
+    // From the 13.00 generation through 13.60 the wiki lists RELAPSE; later versions cross the ceiling.
     const entries: [string, string[], string][] = [
       ['561', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['562', ['12.60', '12.70'], 'JAILBREAKABLE'],
-      ['563', ['12.70', '13.00'], 'UNCERTAIN'],
-      ['564', ['13.00', '13.20'], 'NOT_JAILBREAKABLE'],
-      ['565', ['13.20'], 'NOT_JAILBREAKABLE'],
+      ['563', ['12.70', '13.00'], 'JAILBREAKABLE'],
+      ['564', ['13.00', '13.20'], 'JAILBREAKABLE'],
+      ['565', ['13.20'], 'JAILBREAKABLE'],
+      ['566', ['13.20'], 'JAILBREAKABLE'],
+      ['567', ['13.42', '13.60'], 'JAILBREAKABLE'],
+      ['568', ['13.60'], 'JAILBREAKABLE'],
+      ['569', ['13.60', '14.00'], 'UNCERTAIN'],
+      ['56A', ['14.10', '14.20'], 'NOT_JAILBREAKABLE'],
     ];
 
     for (const [code, expectedFws, expectedStatus] of entries) {
@@ -402,14 +406,20 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
     }
   });
 
-  describe('Pro 2nd gen — CFI-71xx (2026 production) — 5 entries', () => {
-    // 2026 production crosses the 12.70 ceiling: 264/265 ship on 13.00+ → NOT_JAILBREAKABLE.
+  describe('Pro 2nd gen — CFI-71xx (2026 production)', () => {
+    // From the 13.00 generation through 13.60 the wiki lists RELAPSE; later versions cross the ceiling.
     const entries: [string, string[], string][] = [
       ['261', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['262', ['12.60', '12.70'], 'JAILBREAKABLE'],
-      ['263', ['12.70', '13.00'], 'UNCERTAIN'],
-      ['264', ['13.00', '13.20'], 'NOT_JAILBREAKABLE'],
-      ['265', ['13.20'], 'NOT_JAILBREAKABLE'],
+      ['263', ['12.60', '12.70', '13.00'], 'JAILBREAKABLE'],
+      ['264', ['13.00', '13.20'], 'JAILBREAKABLE'],
+      ['265', ['13.20'], 'JAILBREAKABLE'],
+      ['266', ['13.20', '13.40'], 'JAILBREAKABLE'],
+      ['267', ['13.42', '13.60'], 'JAILBREAKABLE'],
+      ['268', ['13.60'], 'JAILBREAKABLE'],
+      ['269', ['13.60', '14.00'], 'UNCERTAIN'],
+      ['26A', ['14.10', '14.20'], 'NOT_JAILBREAKABLE'],
+      ['26B', ['14.20', '14.22'], 'NOT_JAILBREAKABLE'],
     ];
 
     for (const [code, expectedFws, expectedStatus] of entries) {
