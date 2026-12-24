@@ -8,9 +8,10 @@
  * Last wiki update: 24 December 2026
  *
  * MAX_EXPLOITABLE_FIRMWARE = 14.42
- *   - 14.00–14.10: Kraken (debug settings + kstuff)
- *   - 14.20–14.23: ElNino (debug settings; kstuff on 14.23)
- *   - 14.40–14.42: CLANKER (announced 24 Dec 2026), listed for 14.00–14.42
+ *   - 14.00–14.10: Kraken (debug settings + kstuff); ElNino also covers it
+ *   - 14.20–14.23: ElNino (debug settings + kstuff)
+ *   - 14.40/14.42: ElNino (debug settings; kstuff not out yet)
+ *   - CLANKER was announced but not released, so it is not counted
  *   - 13.00–13.60: RELAPSE; ≤ 12.70: kqueueex/P2JB
  *
  * Each row checks the exact firmware list shown on the wiki, in order.
@@ -367,7 +368,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
   });
 
   describe('Slim 2nd gen — CFI-21xx (2026 production)', () => {
-    // RELAPSE covers 13.00–13.60; Kraken, ElNino and CLANKER cover 14.00–14.42, so every row is inside the ceiling.
+    // RELAPSE covers 13.00–13.60, Kraken 14.00–14.10 and ElNino 14.00–14.42, so every row is inside the ceiling.
     const entries: [string, string[], string][] = [
       ['561', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['562', ['12.60', '12.70'], 'JAILBREAKABLE'],
@@ -394,7 +395,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
   });
 
   describe('Pro 2nd gen — CFI-71xx (2026 production)', () => {
-    // RELAPSE covers 13.00–13.60; Kraken, ElNino and CLANKER cover 14.00–14.42, so every row is inside the ceiling.
+    // RELAPSE covers 13.00–13.60, Kraken 14.00–14.10 and ElNino 14.00–14.42, so every row is inside the ceiling.
     const entries: [string, string[], string][] = [
       ['261', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['262', ['12.40', '12.60', '12.70'], 'JAILBREAKABLE'],

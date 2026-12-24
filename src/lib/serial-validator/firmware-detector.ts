@@ -21,12 +21,10 @@ import type {
 /**
  * Maximum exploitable firmware version (current known jailbreak ceiling).
  *
- * PSDevWiki now lists a kernel exploit chain for every firmware up to 14.42,
- * the latest release (26.08-14.42.00, 15 Dec 2026):
- *   - CLANKER (jordy, 24 Dec 2026): announced for all current firmware, 14.00–14.42,
- *     with kstuff, FPKG and game dumps. The only chain listed for 14.40/14.42.
- *   - ElNino (BreadJS, Ascend, 22 Dec 2026): WebKit-based chain for 14.20–14.23.
- *     Debug settings on 14.20/14.22/14.23, kstuff on 14.23 (23 Dec 2026).
+ * FW ≤ 14.42 has a public kernel exploit chain (14.42 is the latest release, 15 Dec 2026):
+ *   - ElNino (BreadJS, Ascend, GK1899, 22 Dec 2026): WebKit-based chain for 14.00–14.42.
+ *     kstuff on 14.23 (23 Dec) and 14.20/14.22 (24 Dec). 14.40 and 14.42 were added on
+ *     24 Dec 2026 with debug settings; kstuff for them is not out yet.
  *   - Kraken (mja00, Andrew-dll, MotoSquid, 19 Dec 2026): 14.00–14.10, debug settings
  *     and kstuff (21 Dec 2026).
  *   - RELAPSE (Sept 2026): WebKit entry + kernel UaF, FW 8.00–13.60 on PSDevWiki
@@ -34,11 +32,12 @@ import type {
  *   - kqueueex UaF — "P2JB" (Gezine): FW ≤ 12.70, patched in 13.00. Supersedes the
  *     older sys_netcontrol double-fdrop (≤ 12.00).
  *
- * On 24 Dec 2026, CLANKER had been announced but no build had been checked
- * independently yet, and its ✅ rows on PSDevWiki were still empty. The ceiling
- * follows the wiki's exploit table. Firmware above 14.42 counts as not exploitable.
+ * CLANKER (jordy) was announced for all firmware up to 14.42 but was not released:
+ * on 24 Dec 2026 jordy left his unfinished 14.40 work on an R&D server and stopped
+ * PS5 work. It is not counted here. Firmware above 14.42 counts as not exploitable.
  *
  * Sources: https://www.psdevwiki.com/ps5/Serial_Number_guide (edited 24 Dec 2026),
+ *          https://github.com/BreadJS/elnino,
  *          https://github.com/MotoSquid/PS5-Kraken-Jailbreak,
  *          https://github.com/ntfargo/Relapse-Exploit
  */
@@ -188,37 +187,38 @@ export function getJailbreakInfoForFirmware(fw: string): JailbreakExploitInfo {
   }
   // FW 14.00–14.10
   // Kraken (19 Dec 2026): WebKit entry, kernel R/W, debug settings, kstuff (21 Dec 2026).
-  // PSDevWiki also lists CLANKER here. etaHEN works; BD-JB and Netflix-N-Hack do not.
+  // ElNino also covers 14.00–14.10. etaHEN works; BD-JB and Netflix-N-Hack do not.
   if (fwNum <= 14.10) {
     return {
       kernelExploit: 'Kraken',
       hasFullJB: true,
-      exploits: ['Kraken Kernel', 'CLANKER Kernel', 'kstuff', 'etaHEN', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      exploits: ['Kraken Kernel', 'ElNino Kernel', 'kstuff', 'etaHEN', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
       quality: 'OK',
     };
   }
   // FW 14.20–14.23
-  // ElNino (22 Dec 2026): debug settings on 14.20/14.22/14.23, kstuff on 14.23.
-  // PSDevWiki lists CLANKER for 14.20–14.42. etaHEN and the hypervisor are not listed as working.
+  // ElNino: kernel R/W, debug settings and kstuff (14.23 on 23 Dec, 14.20/14.22 on 24 Dec 2026).
+  // etaHEN and the hypervisor are not listed as working.
   if (fwNum <= 14.23) {
     return {
       kernelExploit: 'ElNino',
       hasFullJB: true,
-      exploits: ['ElNino Kernel', 'CLANKER Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      exploits: ['ElNino Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
       quality: 'OK',
     };
   }
   // FW 14.40–14.42
-  // CLANKER (jordy, 24 Dec 2026) is the only chain PSDevWiki lists for these versions.
+  // ElNino added 14.40 and 14.42 on 24 Dec 2026: kernel R/W and debug settings.
+  // kstuff for 14.40/14.42 is not out yet (PSDevWiki, 24 Dec 2026).
   if (fwNum <= 14.42) {
     return {
-      kernelExploit: 'CLANKER',
+      kernelExploit: 'ElNino',
       hasFullJB: true,
-      exploits: ['CLANKER Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      exploits: ['ElNino Kernel', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
       quality: 'OK',
     };
   }
-  // FW above 14.42: no public kernel exploit listed yet.
+  // FW above 14.42: nothing listed yet.
   return {
     kernelExploit: 'None',
     hasFullJB: false,

@@ -102,7 +102,7 @@ describe('Firmware Detector', () => {
       expect(jb.exploits).not.toContain('Netflix Hack');
     });
 
-    // PSDevWiki (24 Dec 2026): Kraken 14.00–14.10, ElNino 14.20–14.23, CLANKER 14.00–14.42.
+    // PSDevWiki (24 Dec 2026): Kraken 14.00–14.10, ElNino 14.00–14.42. CLANKER was not released.
     it.each(['14.00', '14.10'])('FW %s → Kraken, full JB', (fw) => {
       const jb = getJailbreakInfoForFirmware(fw);
       expect(jb.kernelExploit).toBe('Kraken');
@@ -113,22 +113,25 @@ describe('Firmware Detector', () => {
       expect(jb.exploits).not.toContain('BD-JB');
     });
 
-    it.each(['14.20', '14.22', '14.23'])('FW %s → ElNino, full JB', (fw) => {
+    it.each(['14.20', '14.22', '14.23'])('FW %s → ElNino with kstuff, full JB', (fw) => {
+      const jb = getJailbreakInfoForFirmware(fw);
+      expect(jb.kernelExploit).toBe('ElNino');
+      expect(jb.hasFullJB).toBe(true);
+      expect(jb.quality).toBe('OK');
+      expect(jb.exploits).toContain('kstuff');
+      expect(jb.exploits).toContain('Debug Settings');
+      expect(jb.exploits).not.toContain('CLANKER Kernel');
+      expect(jb.exploits).not.toContain('etaHEN');
+    });
+
+    it.each(['14.40', '14.42'])('FW %s → ElNino, full JB (kstuff not out yet)', (fw) => {
       const jb = getJailbreakInfoForFirmware(fw);
       expect(jb.kernelExploit).toBe('ElNino');
       expect(jb.hasFullJB).toBe(true);
       expect(jb.quality).toBe('OK');
       expect(jb.exploits).toContain('Debug Settings');
-      expect(jb.exploits).toContain('CLANKER Kernel');
-      expect(jb.exploits).not.toContain('etaHEN');
-    });
-
-    it.each(['14.40', '14.42'])('FW %s → CLANKER, full JB', (fw) => {
-      const jb = getJailbreakInfoForFirmware(fw);
-      expect(jb.kernelExploit).toBe('CLANKER');
-      expect(jb.hasFullJB).toBe(true);
-      expect(jb.quality).toBe('OK');
-      expect(jb.exploits).toContain('kstuff');
+      expect(jb.exploits).not.toContain('kstuff');
+      expect(jb.exploits).not.toContain('CLANKER Kernel');
     });
 
     it('FW above 14.42 → no public exploit', () => {
