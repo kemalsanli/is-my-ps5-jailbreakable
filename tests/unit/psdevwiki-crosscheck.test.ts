@@ -5,12 +5,15 @@
  * is tested here to ensure accuracy.
  *
  * Source: https://www.psdevwiki.com/ps5/Serial_Number_guide
- * Last wiki update: 19 November 2026
+ * Last wiki update: 24 December 2026
  *
- * MAX_EXPLOITABLE_FIRMWARE = 13.60
- *   - kernel: RELAPSE (WebKit entry + kernel UaF), FW ≤ 13.60; kqueueex/P2JB ≤ 12.70
- *   - kstuff, etaHEN, WebKit / Y2JB / BD-JB / Lua entries listed through 13.60
- *   - 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug
+ * MAX_EXPLOITABLE_FIRMWARE = 14.42
+ *   - 14.00–14.10: Kraken (debug settings + kstuff)
+ *   - 14.20–14.23: ElNino (debug settings; kstuff on 14.23)
+ *   - 14.40–14.42: CLANKER (announced 24 Dec 2026), listed for 14.00–14.42
+ *   - 13.00–13.60: RELAPSE; ≤ 12.70: kqueueex/P2JB
+ *
+ * Each row checks the exact firmware list shown on the wiki, in order.
  */
 
 import { describe, it, expect } from 'vitest';
@@ -28,8 +31,8 @@ function testSerial(factory: string, code: string) {
 
 describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
   // Verify the current PSDevWiki exploit ceiling.
-  it('should have MAX_EXPLOITABLE_FIRMWARE = 13.60', () => {
-    expect(MAX_EXPLOITABLE_FIRMWARE).toBe('13.60');
+  it('should have MAX_EXPLOITABLE_FIRMWARE = 14.42', () => {
+    expect(MAX_EXPLOITABLE_FIRMWARE).toBe('14.42');
   });
 
   describe('Step-by-step decode example from doc', () => {
@@ -151,21 +154,21 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
 
   // ============================================================
   // FULL FIRMWARE LOOKUP TABLE VERIFICATION
-  // With MAX_EXPLOITABLE_FIRMWARE = 13.60, all entries with
-  // FW ≤ 13.60 are JAILBREAKABLE.
-  // Only entries where lowest FW > 13.60 are NOT_JAILBREAKABLE.
-  // Entries crossing 13.60 boundary are UNCERTAIN.
+  // With MAX_EXPLOITABLE_FIRMWARE = 14.42, all entries with
+  // FW ≤ 14.42 are JAILBREAKABLE.
+  // Only entries where lowest FW > 14.42 are NOT_JAILBREAKABLE.
+  // Entries crossing the 14.42 boundary are UNCERTAIN.
   // ============================================================
 
   describe('FAT — CFI-11xx (2021 production) — 9 entries', () => {
     const entries: [string, string[]][] = [
       ['214', ['2.50', '3.00', '3.10']],
       ['215', ['3.00', '3.10']],
-      ['216', ['3.00', '3.20']],
+      ['216', ['3.00', '3.10', '3.20']],
       ['217', ['3.20', '3.21']],
       ['218', ['3.21']],
-      ['219', ['3.20', '4.00']],
-      ['21A', ['3.20', '4.03']],
+      ['219', ['3.20', '3.21', '4.00']],
+      ['21A', ['3.20', '4.00', '4.02', '4.03']],
       ['21B', ['4.03', '4.50']],
       ['21C', ['4.50']],
     ];
@@ -174,9 +177,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         // All CFI-11xx 2021 units have FW ≤ 4.50, all exploitable
         expect(result!.status).toBe('JAILBREAKABLE');
       });
@@ -187,7 +188,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
     const entries: [string, string[]][] = [
       ['221', ['4.50']],
       ['222', ['4.50']],
-      ['223', ['4.50', '5.00']],
+      ['223', ['4.50', '4.51', '5.00']],
       ['224', ['5.00', '5.02']],
       ['225', ['5.02', '5.10']],
       ['226', ['5.10']],
@@ -203,9 +204,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         // All CFI-11xx 2022 units have FW ≤ 6.02, all exploitable
         expect(result!.status).toBe('JAILBREAKABLE');
       });
@@ -228,9 +227,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe('JAILBREAKABLE');
       });
     }
@@ -255,17 +252,15 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['338', ['7.60', '7.61']],
       ['339', ['7.61', '8.00']],
       ['33A', ['8.00', '8.20']],
-      ['33B', ['8.20']],
-      ['33C', ['8.40']],
+      ['33B', ['8.20', '8.20.02']],
+      ['33C', ['8.20.02', '8.40']],
     ];
 
     for (const [code, expectedFws] of entries) {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         // All CFI-12xx 2023 have FW ≤ 8.40, all ≤ 12.40
         expect(result!.status).toBe('JAILBREAKABLE');
       });
@@ -281,7 +276,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['437', ['7.40', '7.60']],
       ['438', ['7.60', '7.61']],
       ['439', ['7.61', '8.00']],
-      ['43A', ['7.61', '8.20']],
+      ['43A', ['7.61', '8.00', '8.20']],
       ['43B', ['8.20', '8.20.02']],
       ['43C', ['8.20.02', '8.40']],
     ];
@@ -290,9 +285,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe('JAILBREAKABLE');
       });
     }
@@ -309,8 +302,8 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['446', ['9.20']],
       ['447', ['9.40', '9.60']],
       ['448', ['9.40', '9.60']],
-      ['449', ['9.60', '10.01']],
-      ['44A', ['9.60', '10.20']],
+      ['449', ['9.60', '10.00', '10.01']],
+      ['44A', ['9.60', '10.01', '10.20']],
       ['44B', ['10.20']],
       ['44C', ['10.20', '10.40']],
     ];
@@ -319,9 +312,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         // All CFI-20xx 2024 units have FW ≤ 10.40, all ≤ 12.40
         expect(result!.status).toBe('JAILBREAKABLE');
       });
@@ -331,7 +322,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
   describe('Slim — CFI-20xx (2025 production) — 10 entries', () => {
     // With MAX = 12.70, entries up to 12.20 are JAILBREAKABLE
     const entries: [string, string[], string][] = [
-      ['451', ['10.40'], 'JAILBREAKABLE'],
+      ['451', ['10.20', '10.40'], 'JAILBREAKABLE'],
       ['452', ['10.40', '10.60'], 'JAILBREAKABLE'],
       ['453', ['10.40', '10.60'], 'JAILBREAKABLE'],
       ['454', ['10.60', '11.00'], 'JAILBREAKABLE'],
@@ -347,9 +338,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → ${expectedStatus}`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe(expectedStatus);
       });
     }
@@ -364,23 +353,21 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['559', ['11.60'], 'JAILBREAKABLE'],
       ['55A', ['11.60', '12.00'], 'JAILBREAKABLE'],
       ['55B', ['12.02', '12.20'], 'JAILBREAKABLE'],
-      ['55C', ['12.02', '12.20'], 'JAILBREAKABLE'],
+      ['55C', ['12.20', '12.40'], 'JAILBREAKABLE'],
     ];
 
     for (const [code, expectedFws, expectedStatus] of entries) {
       it(`X${code} → ${expectedFws.join(' / ')} → ${expectedStatus}`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe(expectedStatus);
       });
     }
   });
 
   describe('Slim 2nd gen — CFI-21xx (2026 production)', () => {
-    // From the 13.00 generation through 13.60 the wiki lists RELAPSE; later versions cross the ceiling.
+    // RELAPSE covers 13.00–13.60; Kraken, ElNino and CLANKER cover 14.00–14.42, so every row is inside the ceiling.
     const entries: [string, string[], string][] = [
       ['561', ['12.40', '12.60'], 'JAILBREAKABLE'],
       ['562', ['12.60', '12.70'], 'JAILBREAKABLE'],
@@ -390,45 +377,44 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['566', ['13.20'], 'JAILBREAKABLE'],
       ['567', ['13.42', '13.60'], 'JAILBREAKABLE'],
       ['568', ['13.60'], 'JAILBREAKABLE'],
-      ['569', ['13.60', '14.00'], 'UNCERTAIN'],
-      ['56A', ['14.10', '14.20'], 'NOT_JAILBREAKABLE'],
+      ['569', ['13.60', '14.00'], 'JAILBREAKABLE'],
+      ['56A', ['14.10', '14.20'], 'JAILBREAKABLE'],
+      ['56B', ['14.20', '14.22', '14.23'], 'JAILBREAKABLE'],
+      ['56C', ['14.23', '14.40', '14.42'], 'JAILBREAKABLE'],
     ];
 
     for (const [code, expectedFws, expectedStatus] of entries) {
       it(`X${code} → ${expectedFws.join(' / ')} → ${expectedStatus}`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe(expectedStatus);
       });
     }
   });
 
   describe('Pro 2nd gen — CFI-71xx (2026 production)', () => {
-    // From the 13.00 generation through 13.60 the wiki lists RELAPSE; later versions cross the ceiling.
+    // RELAPSE covers 13.00–13.60; Kraken, ElNino and CLANKER cover 14.00–14.42, so every row is inside the ceiling.
     const entries: [string, string[], string][] = [
       ['261', ['12.40', '12.60'], 'JAILBREAKABLE'],
-      ['262', ['12.60', '12.70'], 'JAILBREAKABLE'],
+      ['262', ['12.40', '12.60', '12.70'], 'JAILBREAKABLE'],
       ['263', ['12.60', '12.70', '13.00'], 'JAILBREAKABLE'],
       ['264', ['13.00', '13.20'], 'JAILBREAKABLE'],
       ['265', ['13.20'], 'JAILBREAKABLE'],
       ['266', ['13.20', '13.40'], 'JAILBREAKABLE'],
       ['267', ['13.42', '13.60'], 'JAILBREAKABLE'],
       ['268', ['13.60'], 'JAILBREAKABLE'],
-      ['269', ['13.60', '14.00'], 'UNCERTAIN'],
-      ['26A', ['14.10', '14.20'], 'NOT_JAILBREAKABLE'],
-      ['26B', ['14.20', '14.22'], 'NOT_JAILBREAKABLE'],
+      ['269', ['13.60', '14.00'], 'JAILBREAKABLE'],
+      ['26A', ['14.10', '14.20'], 'JAILBREAKABLE'],
+      ['26B', ['14.20', '14.22', '14.23'], 'JAILBREAKABLE'],
+      ['26C', ['14.23', '14.40', '14.42'], 'JAILBREAKABLE'],
     ];
 
     for (const [code, expectedFws, expectedStatus] of entries) {
       it(`X${code} → ${expectedFws.join(' / ')} → ${expectedStatus}`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe(expectedStatus);
       });
     }
@@ -441,8 +427,8 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       ['146', ['9.05', '9.40']],
       ['147', ['9.40', '9.60']],
       ['148', ['9.60']],
-      ['149', ['9.60', '10.01']],
-      ['14A', ['9.60', '10.20']],
+      ['149', ['9.60', '10.00', '10.01']],
+      ['14A', ['9.60', '10.00', '10.01', '10.20']],
       ['14B', ['10.01', '10.20']],
       ['14C', ['10.20', '10.40']],
     ];
@@ -451,9 +437,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         // All Pro CFI-70xx 2024 units have FW ≤ 10.40, all ≤ 12.40
         expect(result!.status).toBe('JAILBREAKABLE');
       });
@@ -479,9 +463,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → JAILBREAKABLE`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe('JAILBREAKABLE');
       });
     }
@@ -503,9 +485,7 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       it(`X${code} → ${expectedFws.join(' / ')} → ${expectedStatus}`, () => {
         const result = checkSerial(testSerial('G', code));
         expect(result).not.toBeNull();
-        for (const fw of expectedFws) {
-          expect(result!.firmware).toContain(fw);
-        }
+        expect(result!.firmware).toBe(expectedFws.join(' / '));
         expect(result!.status).toBe(expectedStatus);
       });
     }
@@ -544,13 +524,13 @@ describe('PSDevWiki Crosscheck — Full Lookup Table Verification', () => {
       // Slim CFI-20xx 2024: 12
       // Slim CFI-20xx 2025: 10
       // Slim CFI-21xx 2025: 7
-      // Slim CFI-21xx 2026: 5
+      // Slim CFI-21xx 2026: 12
       // Pro CFI-70xx 2024: 8
       // Pro CFI-70xx 2025: 10
       // Pro CFI-71xx 2025: 7
-      // Pro CFI-71xx 2026: 5
-      // Total: 115
-      const expectedTotal = 115;
+      // Pro CFI-71xx 2026: 12
+      // Total: 129
+      const expectedTotal = 129;
       expect(expectedTotal).toBeGreaterThan(93);
     });
   });

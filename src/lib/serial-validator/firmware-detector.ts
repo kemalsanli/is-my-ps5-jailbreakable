@@ -7,7 +7,7 @@
  * Source: https://www.psdevwiki.com/ps5/Serial_Number_guide
  * Serial format decoded by: MCKUC (YouTube)
  * Firmware data organized by: qtr_703 (Twitter/Discord)
- * Last wiki update: 26 May 2026
+ * Last wiki update: 24 December 2026
  */
 
 import type {
@@ -21,22 +21,28 @@ import type {
 /**
  * Maximum exploitable firmware version (current known jailbreak ceiling).
  *
- * FW ≤ 13.60 has a public end-to-end kernel jailbreak:
+ * PSDevWiki now lists a kernel exploit chain for every firmware up to 14.42,
+ * the latest release (26.08-14.42.00, 15 Dec 2026):
+ *   - CLANKER (jordy, 24 Dec 2026): announced for all current firmware, 14.00–14.42,
+ *     with kstuff, FPKG and game dumps. The only chain listed for 14.40/14.42.
+ *   - ElNino (BreadJS, Ascend, 22 Dec 2026): WebKit-based chain for 14.20–14.23.
+ *     Debug settings on 14.20/14.22/14.23, kstuff on 14.23 (23 Dec 2026).
+ *   - Kraken (mja00, Andrew-dll, MotoSquid, 19 Dec 2026): 14.00–14.10, debug settings
+ *     and kstuff (21 Dec 2026).
  *   - RELAPSE (Sept 2026): WebKit entry + kernel UaF, FW 8.00–13.60 on PSDevWiki
  *     (the release lists 7.00–13.60). The only kernel exploit for 13.00–13.60.
  *   - kqueueex UaF — "P2JB" (Gezine): FW ≤ 12.70, patched in 13.00. Supersedes the
  *     older sys_netcontrol double-fdrop (≤ 12.00).
- *   - kstuff reaches 13.60 (PSDevWiki changelog 25 Jul 2026), so PS4 fpkg / PS5
- *     game dumps work up to the ceiling.
  *
- * FW 14.00–14.10: PROLAPSE is in progress, no public kernel exploit yet.
- * FW 14.20/14.22: no public kernel bug. Usermode entries alone (Lua, mast1c0re)
- * are not a jailbreak, so 14.00+ counts as not exploitable.
+ * On 24 Dec 2026, CLANKER had been announced but no build had been checked
+ * independently yet, and its ✅ rows on PSDevWiki were still empty. The ceiling
+ * follows the wiki's exploit table. Firmware above 14.42 counts as not exploitable.
  *
- * Sources: https://www.psdevwiki.com/ps5/Serial_Number_guide (edited 19 Nov 2026),
+ * Sources: https://www.psdevwiki.com/ps5/Serial_Number_guide (edited 24 Dec 2026),
+ *          https://github.com/MotoSquid/PS5-Kraken-Jailbreak,
  *          https://github.com/ntfargo/Relapse-Exploit
  */
-export const MAX_EXPLOITABLE_FIRMWARE = '13.60';
+export const MAX_EXPLOITABLE_FIRMWARE = '14.42';
 
 // ─── Month Names ─────────────────────────────────────────────────────
 const MONTH_NAMES = [
@@ -180,7 +186,39 @@ export function getJailbreakInfoForFirmware(fw: string): JailbreakExploitInfo {
       quality: 'OK',
     };
   }
-  // FW 14.00+ — 14.00–14.10: PROLAPSE in progress; 14.20/14.22: no public bug.
+  // FW 14.00–14.10
+  // Kraken (19 Dec 2026): WebKit entry, kernel R/W, debug settings, kstuff (21 Dec 2026).
+  // PSDevWiki also lists CLANKER here. etaHEN works; BD-JB and Netflix-N-Hack do not.
+  if (fwNum <= 14.10) {
+    return {
+      kernelExploit: 'Kraken',
+      hasFullJB: true,
+      exploits: ['Kraken Kernel', 'CLANKER Kernel', 'kstuff', 'etaHEN', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      quality: 'OK',
+    };
+  }
+  // FW 14.20–14.23
+  // ElNino (22 Dec 2026): debug settings on 14.20/14.22/14.23, kstuff on 14.23.
+  // PSDevWiki lists CLANKER for 14.20–14.42. etaHEN and the hypervisor are not listed as working.
+  if (fwNum <= 14.23) {
+    return {
+      kernelExploit: 'ElNino',
+      hasFullJB: true,
+      exploits: ['ElNino Kernel', 'CLANKER Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      quality: 'OK',
+    };
+  }
+  // FW 14.40–14.42
+  // CLANKER (jordy, 24 Dec 2026) is the only chain PSDevWiki lists for these versions.
+  if (fwNum <= 14.42) {
+    return {
+      kernelExploit: 'CLANKER',
+      hasFullJB: true,
+      exploits: ['CLANKER Kernel', 'kstuff', 'Debug Settings', 'WebKit', 'Lua', 'mast1c0re', 'Yarpe'],
+      quality: 'OK',
+    };
+  }
+  // FW above 14.42: no public kernel exploit listed yet.
   return {
     kernelExploit: 'None',
     hasFullJB: false,
@@ -219,18 +257,18 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   // --- FAT — CFI-11xx (2021 production) ---
   '214': { fw: ['2.50', '3.00', '3.10'], series: 'CFI-11xx', estimated: true },
   '215': { fw: ['3.00', '3.10'], series: 'CFI-11xx' },
-  '216': { fw: ['3.00', '3.20'], series: 'CFI-11xx' },
+  '216': { fw: ['3.00', '3.10', '3.20'], series: 'CFI-11xx' },
   '217': { fw: ['3.20', '3.21'], series: 'CFI-11xx' },
   '218': { fw: ['3.21'], series: 'CFI-11xx' },
-  '219': { fw: ['3.20', '4.00'], series: 'CFI-11xx' },
-  '21A': { fw: ['3.20', '4.03'], series: 'CFI-11xx' },
+  '219': { fw: ['3.20', '3.21', '4.00'], series: 'CFI-11xx' },
+  '21A': { fw: ['3.20', '4.00', '4.02', '4.03'], series: 'CFI-11xx' },
   '21B': { fw: ['4.03', '4.50'], series: 'CFI-11xx' },
   '21C': { fw: ['4.50'], series: 'CFI-11xx' },
 
   // --- FAT — CFI-11xx (2022 production) ---
   '221': { fw: ['4.50'], series: 'CFI-11xx' },
   '222': { fw: ['4.50'], series: 'CFI-11xx' },
-  '223': { fw: ['4.50', '5.00'], series: 'CFI-11xx' },
+  '223': { fw: ['4.50', '4.51', '5.00'], series: 'CFI-11xx' },
   '224': { fw: ['5.00', '5.02'], series: 'CFI-11xx' },
   '225': { fw: ['5.02', '5.10'], series: 'CFI-11xx' },
   '226': { fw: ['5.10'], series: 'CFI-11xx' },
@@ -263,8 +301,8 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '338': { fw: ['7.60', '7.61'], series: 'CFI-12xx' },
   '339': { fw: ['7.61', '8.00'], series: 'CFI-12xx', estimated: true },
   '33A': { fw: ['8.00', '8.20'], series: 'CFI-12xx', estimated: true },
-  '33B': { fw: ['8.20'], series: 'CFI-12xx', estimated: true },
-  '33C': { fw: ['8.40'], series: 'CFI-12xx', estimated: true },
+  '33B': { fw: ['8.20', '8.20.02'], series: 'CFI-12xx', estimated: true },
+  '33C': { fw: ['8.20.02', '8.40'], series: 'CFI-12xx', estimated: true },
 
   // --- Slim — CFI-20xx (2023 production) ---
   '434': { fw: ['7.00'], series: 'CFI-20xx' },
@@ -273,7 +311,7 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '437': { fw: ['7.40', '7.60'], series: 'CFI-20xx' },
   '438': { fw: ['7.60', '7.61'], series: 'CFI-20xx' },
   '439': { fw: ['7.61', '8.00'], series: 'CFI-20xx' },
-  '43A': { fw: ['7.61', '8.20'], series: 'CFI-20xx' },
+  '43A': { fw: ['7.61', '8.00', '8.20'], series: 'CFI-20xx' },
   '43B': { fw: ['8.20', '8.20.02'], series: 'CFI-20xx' },
   '43C': { fw: ['8.20.02', '8.40'], series: 'CFI-20xx' },
 
@@ -286,13 +324,13 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '446': { fw: ['9.20'], series: 'CFI-20xx' },
   '447': { fw: ['9.40', '9.60'], series: 'CFI-20xx' },
   '448': { fw: ['9.40', '9.60'], series: 'CFI-20xx' },
-  '449': { fw: ['9.60', '10.01'], series: 'CFI-20xx' },
-  '44A': { fw: ['9.60', '10.20'], series: 'CFI-20xx' },
+  '449': { fw: ['9.60', '10.00', '10.01'], series: 'CFI-20xx' },
+  '44A': { fw: ['9.60', '10.01', '10.20'], series: 'CFI-20xx' },
   '44B': { fw: ['10.20'], series: 'CFI-20xx' },
   '44C': { fw: ['10.20', '10.40'], series: 'CFI-20xx' },
 
   // --- Slim — CFI-20xx (2025 production) ---
-  '451': { fw: ['10.40'], series: 'CFI-20xx' },
+  '451': { fw: ['10.20', '10.40'], series: 'CFI-20xx' },
   '452': { fw: ['10.40', '10.60'], series: 'CFI-20xx' },
   '453': { fw: ['10.40', '10.60'], series: 'CFI-20xx' },
   '454': { fw: ['10.60', '11.00'], series: 'CFI-20xx' },
@@ -310,10 +348,10 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '559': { fw: ['11.60'], series: 'CFI-21xx' },
   '55A': { fw: ['11.60', '12.00'], series: 'CFI-21xx' },
   '55B': { fw: ['12.02', '12.20'], series: 'CFI-21xx' },
-  '55C': { fw: ['12.02', '12.20'], series: 'CFI-21xx' },
+  '55C': { fw: ['12.20', '12.40'], series: 'CFI-21xx' },
 
   // --- Slim 2nd gen — CFI-21xx (2026 production) ---
-  // Newer batches continue beyond 13.60; 14.00+ is outside the listed exploit range.
+  // Every listed factory firmware, up to 14.42, is inside the exploit range.
   '561': { fw: ['12.40', '12.60'], series: 'CFI-21xx' },
   '562': { fw: ['12.60', '12.70'], series: 'CFI-21xx' },
   '563': { fw: ['12.70', '13.00'], series: 'CFI-21xx' },
@@ -324,14 +362,16 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '568': { fw: ['13.60'], series: 'CFI-21xx' },
   '569': { fw: ['13.60', '14.00'], series: 'CFI-21xx' },
   '56A': { fw: ['14.10', '14.20'], series: 'CFI-21xx' },
+  '56B': { fw: ['14.20', '14.22', '14.23'], series: 'CFI-21xx' },
+  '56C': { fw: ['14.23', '14.40', '14.42'], series: 'CFI-21xx' },
 
   // --- Pro — CFI-70xx (2024 production, 1st gen Pro) ---
   '145': { fw: ['9.05'], series: 'CFI-70xx' },
   '146': { fw: ['9.05', '9.40'], series: 'CFI-70xx' },
   '147': { fw: ['9.40', '9.60'], series: 'CFI-70xx' },
   '148': { fw: ['9.60'], series: 'CFI-70xx' },
-  '149': { fw: ['9.60', '10.01'], series: 'CFI-70xx' },
-  '14A': { fw: ['9.60', '10.20'], series: 'CFI-70xx' },
+  '149': { fw: ['9.60', '10.00', '10.01'], series: 'CFI-70xx' },
+  '14A': { fw: ['9.60', '10.00', '10.01', '10.20'], series: 'CFI-70xx' },
   '14B': { fw: ['10.01', '10.20'], series: 'CFI-70xx' },
   '14C': { fw: ['10.20', '10.40'], series: 'CFI-70xx' },
 
@@ -357,9 +397,9 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '25C': { fw: ['12.02', '12.20'], series: 'CFI-71xx' },
 
   // --- Pro 2nd gen — CFI-71xx (2026 production) ---
-  // Newer batches continue beyond 13.60; 14.00+ is outside the listed exploit range.
+  // Every listed factory firmware, up to 14.42, is inside the exploit range.
   '261': { fw: ['12.40', '12.60'], series: 'CFI-71xx' },
-  '262': { fw: ['12.60', '12.70'], series: 'CFI-71xx' },
+  '262': { fw: ['12.40', '12.60', '12.70'], series: 'CFI-71xx' },
   '263': { fw: ['12.60', '12.70', '13.00'], series: 'CFI-71xx' },
   '264': { fw: ['13.00', '13.20'], series: 'CFI-71xx' },
   '265': { fw: ['13.20'], series: 'CFI-71xx' },
@@ -368,7 +408,8 @@ const FIRMWARE_TABLE: Record<string, { fw: string[]; series: string; estimated?:
   '268': { fw: ['13.60'], series: 'CFI-71xx' },
   '269': { fw: ['13.60', '14.00'], series: 'CFI-71xx' },
   '26A': { fw: ['14.10', '14.20'], series: 'CFI-71xx' },
-  '26B': { fw: ['14.20', '14.22'], series: 'CFI-71xx' },
+  '26B': { fw: ['14.20', '14.22', '14.23'], series: 'CFI-71xx' },
+  '26C': { fw: ['14.23', '14.40', '14.42'], series: 'CFI-71xx' },
 };
 
 /**
@@ -468,10 +509,10 @@ function getJailbreakInfoForRange(fwList: string[]): JailbreakExploitInfo {
 /**
  * Determine the jailbreak status from firmware range.
  *
- * Decision logic (with MAX_EXPLOITABLE_FIRMWARE = 13.60):
- * 1. ALL values ≤ 13.60 → ✅ JAILBREAKABLE
- * 2. Range crosses 13.60 (e.g. 13.60/14.00) → ⚠️ UNCERTAIN
- * 3. Lowest value > 13.60 → ❌ NOT_JAILBREAKABLE
+ * Decision logic (with MAX_EXPLOITABLE_FIRMWARE = 14.42):
+ * 1. ALL values ≤ 14.42 → ✅ JAILBREAKABLE
+ * 2. Range crosses 14.42 (a newer firmware next to 14.42) → ⚠️ UNCERTAIN
+ * 3. Lowest value > 14.42 → ❌ NOT_JAILBREAKABLE
  */
 function determineStatus(fwList: string[]): {
   status: FirmwareDetectionResult['status'];
@@ -672,25 +713,25 @@ function fallbackEstimate(parsed: SerialParseResult): FirmwareDetectionResult {
     firmware = '7.00 - 12.20';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Slim (CFI-20xx). Known factory FW 7.00-12.20 — all within the exploit range (≤ 13.60). If the console was updated to FW 14.00+, it is NOT exploitable. Verify the firmware on the console.`;
+    description = `Slim (CFI-20xx). Known factory FW 7.00-12.20 — all within the exploit range (≤ ${MAX_EXPLOITABLE_FIRMWARE}). If the console was updated beyond FW ${MAX_EXPLOITABLE_FIRMWARE}, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('7.00');
   } else if (series.includes('21xx')) {
-    firmware = '11.20 - 14.20';
+    firmware = '11.20 - 14.42';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Slim 2nd gen (CFI-21xx). Factory FW spans 11.20-14.20. Units through FW 13.60 are exploitable; newer versions are not covered by the listed exploit range. Verify the firmware on the console.`;
+    description = `Slim 2nd gen (CFI-21xx). Factory FW spans 11.20-14.42 — all within the exploit range (≤ ${MAX_EXPLOITABLE_FIRMWARE}). If the console was updated beyond FW ${MAX_EXPLOITABLE_FIRMWARE}, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('11.20');
   } else if (series.includes('70xx')) {
     firmware = '9.05 - 12.20';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Pro (CFI-70xx). Known factory FW 9.05-12.20 — all within the exploit range (≤ 13.60). If the console was updated to FW 14.00+, it is NOT exploitable. Verify the firmware on the console.`;
+    description = `Pro (CFI-70xx). Known factory FW 9.05-12.20 — all within the exploit range (≤ ${MAX_EXPLOITABLE_FIRMWARE}). If the console was updated beyond FW ${MAX_EXPLOITABLE_FIRMWARE}, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('9.05');
   } else if (series.includes('71xx')) {
-    firmware = '11.20 - 14.22';
+    firmware = '11.20 - 14.42';
     status = 'UNCERTAIN';
     confidence = 'LOW';
-    description = `Pro 2nd gen (CFI-71xx). Factory FW spans 11.20-14.22. Units through FW 13.60 are exploitable; newer versions are not covered by the listed exploit range. Verify the firmware on the console.`;
+    description = `Pro 2nd gen (CFI-71xx). Factory FW spans 11.20-14.42 — all within the exploit range (≤ ${MAX_EXPLOITABLE_FIRMWARE}). If the console was updated beyond FW ${MAX_EXPLOITABLE_FIRMWARE}, it is NOT exploitable. Verify the firmware on the console.`;
     jbInfo = getJailbreakInfoForFirmware('11.20');
   } else {
     description = `Unknown model series. Manufactured ${year}. Check firmware directly on console.`;

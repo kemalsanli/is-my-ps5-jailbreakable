@@ -50,8 +50,8 @@ function makeModelResult(
 
 describe('Firmware Detector', () => {
   describe('MAX_EXPLOITABLE_FIRMWARE', () => {
-    it('should be 13.60', () => {
-      expect(MAX_EXPLOITABLE_FIRMWARE).toBe('13.60');
+    it('should be 14.42', () => {
+      expect(MAX_EXPLOITABLE_FIRMWARE).toBe('14.42');
     });
   });
 
@@ -92,7 +92,7 @@ describe('Firmware Detector', () => {
       expect(jb.quality).toBe('OK');
     });
 
-    it('FW 13.60 → RELAPSE, full JB (ceiling)', () => {
+    it('FW 13.60 → RELAPSE, full JB (last RELAPSE version)', () => {
       const jb = getJailbreakInfoForFirmware('13.60');
       expect(jb.kernelExploit).toBe('RELAPSE');
       expect(jb.hasFullJB).toBe(true);
@@ -102,14 +102,38 @@ describe('Firmware Detector', () => {
       expect(jb.exploits).not.toContain('Netflix Hack');
     });
 
-    it('FW 14.10 → PROLAPSE in progress, no full JB', () => {
-      const jb = getJailbreakInfoForFirmware('14.10');
-      expect(jb.kernelExploit).toBe('None');
-      expect(jb.hasFullJB).toBe(false);
+    // PSDevWiki (24 Dec 2026): Kraken 14.00–14.10, ElNino 14.20–14.23, CLANKER 14.00–14.42.
+    it.each(['14.00', '14.10'])('FW %s → Kraken, full JB', (fw) => {
+      const jb = getJailbreakInfoForFirmware(fw);
+      expect(jb.kernelExploit).toBe('Kraken');
+      expect(jb.hasFullJB).toBe(true);
+      expect(jb.quality).toBe('OK');
+      expect(jb.exploits).toContain('kstuff');
+      expect(jb.exploits).toContain('etaHEN');
+      expect(jb.exploits).not.toContain('BD-JB');
     });
 
-    it('FW 14.00 → outside the listed exploit range', () => {
-      const jb = getJailbreakInfoForFirmware('14.00');
+    it.each(['14.20', '14.22', '14.23'])('FW %s → ElNino, full JB', (fw) => {
+      const jb = getJailbreakInfoForFirmware(fw);
+      expect(jb.kernelExploit).toBe('ElNino');
+      expect(jb.hasFullJB).toBe(true);
+      expect(jb.quality).toBe('OK');
+      expect(jb.exploits).toContain('Debug Settings');
+      expect(jb.exploits).toContain('CLANKER Kernel');
+      expect(jb.exploits).not.toContain('etaHEN');
+    });
+
+    it.each(['14.40', '14.42'])('FW %s → CLANKER, full JB', (fw) => {
+      const jb = getJailbreakInfoForFirmware(fw);
+      expect(jb.kernelExploit).toBe('CLANKER');
+      expect(jb.hasFullJB).toBe(true);
+      expect(jb.quality).toBe('OK');
+      expect(jb.exploits).toContain('kstuff');
+    });
+
+    it('FW above 14.42 → no public exploit', () => {
+      const jb = getJailbreakInfoForFirmware('14.60');
+      expect(jb.kernelExploit).toBe('None');
       expect(jb.hasFullJB).toBe(false);
       expect(jb.quality).toBe('NONE');
     });
@@ -284,6 +308,13 @@ describe('Firmware Detector', () => {
         const result = detectFirmware(makeBarcodeResult('999', 'CFI-??xx', 2024, 1));
         expect(result).toBeDefined();
         expect(result.status).toBe('UNCERTAIN');
+      });
+
+      it.each(['CFI-21xx', 'CFI-71xx'])('%s fallback spans factory FW up to 14.42', (series) => {
+        const result = detectFirmware(makeBarcodeResult('6ZZ', series, 2026, 12));
+        expect(result.status).toBe('UNCERTAIN');
+        expect(result.firmware).toBe('11.20 - 14.42');
+        expect(result.description).toContain('≤ 14.42');
       });
     });
 
